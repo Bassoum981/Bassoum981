@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="452" viewBox="0 0 1000 452" role="img" aria-label="Terminal : présentation d'Ibrahim">
+  <defs>
+    <style>
+      .mono { font-family: 'JetBrains Mono','SF Mono',Menlo,Consolas,monospace; font-size: 15px; }
+      .p  { fill:#38BDF8 } .c { fill:#F8FAFC } .o { fill:#94A3B8 } .k { fill:#64748B } .a { fill:#7DD3FC }
+      .l  { opacity:0; animation: show .01s forwards; }
+      @keyframes show { to { opacity:1 } }
+      .cursor { animation: blink 1s steps(1) infinite; }
+      @keyframes blink { 50% { opacity:0 } }
+    </style>
+    <!-- Effet « frappe » : un masque qui s'élargit pour chaque commande -->
+    <clipPath id="t1"><rect x="40" y="70" height="24" width="0"><animate attributeName="width" from="0" to="200" begin=".3s"  dur=".5s" fill="freeze" calcMode="discrete" values="0;40;70;100;130;160;200" keyTimes="0;.16;.33;.5;.66;.83;1"/></rect></clipPath>
+    <clipPath id="t2"><rect x="40" y="134" height="24" width="0"><animate attributeName="width" begin="1.4s" dur=".6s" fill="freeze" calcMode="discrete" values="0;40;80;120;160;200;240" keyTimes="0;.16;.33;.5;.66;.83;1"/></rect></clipPath>
+    <clipPath id="t3"><rect x="40" y="302" height="24" width="0"><animate attributeName="width" begin="3.0s" dur=".6s" fill="freeze" calcMode="discrete" values="0;50;100;150;200;250;300" keyTimes="0;.16;.33;.5;.66;.83;1"/></rect></clipPath>
+    <clipPath id="t4"><rect x="40" y="366" height="24" width="0"><animate attributeName="width" begin="4.2s" dur=".5s" fill="freeze" calcMode="discrete" values="0;40;80;120;160;200" keyTimes="0;.2;.4;.6;.8;1"/></rect></clipPath>
+  </defs>
+
+  <!-- Fenêtre -->
+  <rect x=".5" y=".5" width="999" height="451" rx="14" fill="#020617" stroke="#1E293B"/>
+  <path d="M.5 44 V14.5 a14 14 0 0 1 14-14 H985.5 a14 14 0 0 1 14 14 V44 Z" fill="#0F172A"/>
+  <line x1="0" y1="44" x2="1000" y2="44" stroke="#1E293B"/>
+  <circle cx="26" cy="22" r="6" fill="#334155"/>
+  <circle cx="46" cy="22" r="6" fill="#334155"/>
+  <circle cx="66" cy="22" r="6" fill="#334155"/>
+  <text class="mono" x="500" y="27" font-size="13" text-anchor="middle" fill="#64748B" style="font-size:13px">ibrahim@bassoum: ~</text>
+
+  <g class="mono">
+    <!-- whoami -->
+    <text x="40" y="88" clip-path="url(#t1)"><tspan class="p">❯ </tspan><tspan class="c">whoami</tspan></text>
+    <text x="40" y="114" class="l o" style="animation-delay:1s">Ibrahim Bassoum <tspan class="k">—</tspan> <tspan class="a">Full-Stack &amp; Mobile Developer</tspan> <tspan class="k">· Bamako, Mali</tspan></text>
+
+    <!-- stack -->
+    <text x="40" y="152" clip-path="url(#t2)"><tspan class="p">❯ </tspan><tspan class="c">cat stack.yml</tspan></text>
+    <g class="o">
+      <text x="40" y="178" class="l" style="animation-delay:2.1s"><tspan class="a">backend</tspan><tspan class="k" x="130">:</tspan><tspan x="150">Laravel · Spring Boot · REST API</tspan></text>
+      <text x="40" y="202" class="l" style="animation-delay:2.25s"><tspan class="a">mobile</tspan><tspan class="k" x="130">:</tspan><tspan x="150">Flutter · Riverpod</tspan></text>
+      <text x="40" y="226" class="l" style="animation-delay:2.4s"><tspan class="a">web</tspan><tspan class="k" x="130">:</tspan><tspan x="150">Livewire · Blade · Tailwind</tspan></text>
+      <text x="40" y="250" class="l" style="animation-delay:2.55s"><tspan class="a">data</tspan><tspan class="k" x="130">:</tspan><tspan x="150">MySQL · PostgreSQL</tspan></text>
+      <text x="40" y="274" class="l" style="animation-delay:2.7s"><tspan class="a">ops</tspan><tspan class="k" x="130">:</tspan><tspan x="150">Docker · Linux · VPS</tspan></text>
+    </g>
+
+    <!-- principes -->
+    <text x="40" y="320" clip-path="url(#t3)"><tspan class="p">❯ </tspan><tspan class="c">cat principes.md</tspan></text>
+    <text x="40" y="346" class="l o" style="animation-delay:3.7s">Clean Architecture <tspan class="k">·</tspan> DDD <tspan class="k">·</tspan> du code lisible avant d'être astucieux</text>
+
+    <!-- statut -->
+    <text x="40" y="384" clip-path="url(#t4)"><tspan class="p">❯ </tspan><tspan class="c">echo $STATUS</tspan></text>
+    <text x="40" y="410" class="l" style="animation-delay:4.8s"><tspan fill="#22C55E">●</tspan><tspan class="o"> Ouvert aux stages, missions freelance et collaborations à distance</tspan></text>
+
+    <text x="40" y="436" class="l" style="animation-delay:5.1s"><tspan class="p">❯ </tspan><tspan class="p cursor">▌</tspan></text>
+  </g>
+</svg>

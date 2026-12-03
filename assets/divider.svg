@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="24" viewBox="0 0 1200 24" role="img" aria-label="">
+  <defs>
+    <linearGradient id="g" x1="0" x2="1">
+      <stop offset="0" stop-color="#1E293B" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#334155"/>
+      <stop offset="1" stop-color="#1E293B" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" x2="1">
+      <stop offset="0" stop-color="#38BDF8" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#38BDF8"/>
+      <stop offset="1" stop-color="#38BDF8" stop-opacity="0"/>
+    </linearGradient>
+    <style>
+      .beam { animation: move 5s cubic-bezier(.6,0,.4,1) infinite; }
+      @keyframes move { 0% { transform: translateX(-240px) } 100% { transform: translateX(1200px) } }
+    </style>
+  </defs>
+  <rect x="0" y="11.5" width="1200" height="1" fill="url(#g)"/>
+  <rect class="beam" x="0" y="11" width="240" height="2" rx="1" fill="url(#beam)"/>
+  <rect x="596" y="8" width="8" height="8" transform="rotate(45 600 12)" fill="#020617" stroke="#38BDF8"/>
+</svg>
