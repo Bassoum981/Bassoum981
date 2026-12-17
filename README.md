@@ -12,12 +12,12 @@
 
 <img src="assets/streak.svg" width="100%" alt="Calendrier de contributions et séries, mis à jour chaque jour" />
 
+<a href="https://www.ibassoum.dev"><img src="assets/contact.svg" width="100%" alt="Voir mon portfolio : ibassoum.dev — projets, études de cas et CV" /></a>
+
 <br/><br/>
 
-<a href="https://www.ibassoum.dev"><code>ibassoum.dev</code></a>
-&nbsp;·&nbsp;
-<a href="mailto:ibrahimbassoum981@gmail.com"><code>ibrahimbassoum981@gmail.com</code></a>
-
-<sub>Cartes générées chaque jour par <a href=".github/workflows/profile.yml">une GitHub Action</a>.</sub>
+<a href="mailto:ibrahimbassoum981@gmail.com"><img src="assets/btn-email.svg" height="44" alt="Me contacter par email" /></a>
+&nbsp;
+<a href="https://github.com/Ibrahim-bassoum"><img src="assets/btn-github.svg" height="44" alt="Mon autre compte GitHub : Ibrahim-bassoum" /></a>
 
 </div>

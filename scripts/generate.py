@@ -42,6 +42,9 @@ TAGLINE = "Développeur full-stack & mobile"
 SUBLINE = "Laravel · Livewire · Flutter · Spring Boot"
 LOCATION = "Bamako, Mali"
 SITE = "ibassoum.dev"
+PORTFOLIO_URL = "https://www.ibassoum.dev"
+# L'adresse email n'est volontairement pas dans le script : elle ne figure que
+# dans le lien mailto: du README.
 
 ABOUT_LOG = [
     ("HEAD → main", "refonte de ibassoum.dev — portfolio Laravel + Livewire"),
@@ -332,7 +335,8 @@ def mock_stats() -> Stats:
 # --------------------------------------------------------------------------- #
 # Primitives SVG
 # --------------------------------------------------------------------------- #
-def svg_doc(height: int, body: str, title: str, extra_css: str = "") -> str:
+def svg_doc(height: int, body: str, title: str, extra_css: str = "",
+            width: int = W, radius: int = 14) -> str:
     css = f"""
     text {{ font-family: {MONO}; }}
     .fade {{ animation: fade .6s ease-out both; }}
@@ -348,10 +352,10 @@ def svg_doc(height: int, body: str, title: str, extra_css: str = "") -> str:
     {extra_css}
     """
     return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{height}" '
-        f'viewBox="0 0 {W} {height}" role="img" aria-label="{escape(title)}">'
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+        f'viewBox="0 0 {width} {height}" role="img" aria-label="{escape(title)}">'
         f"<title>{escape(title)}</title><style>{css}</style>"
-        f'<rect x="0.5" y="0.5" width="{W - 1}" height="{height - 1}" rx="14" '
+        f'<rect x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="{radius}" '
         f'fill="{BG}" stroke="{BORDER}"/>'
         f"{body}</svg>"
     )
@@ -677,6 +681,52 @@ def render_streak(stats: Stats) -> str:
     return svg_doc(H, body, f"{stats.total_contrib} contributions, série actuelle {current} jours, record {longest} jours")
 
 
+def render_contact() -> str:
+    """Carte d'appel vers le portfolio : toute l'image est cliquable dans le README."""
+    H = 220
+    host = PORTFOLIO_URL.split("://", 1)[-1]
+    body = section_label(40, 44, "contact", f"open {PORTFOLIO_URL}")
+    body += (
+        f'<g class="rise" style="animation-delay:.2s">'
+        f'<text x="40" y="108" font-size="24" font-weight="700" fill="{TXT}">Envie de voir ce que je construis ?</text>'
+        f'<text x="40" y="140" font-size="14" fill="{DIM}">Projets, études de cas et CV sur mon portfolio.</text>'
+        f'<text x="40" y="182" font-size="14" fill="{ACCENT}">→ {escape(host)}</text>'
+        f'<rect class="blink" x="{40 + (len(host) + 3) * 8.4:.0f}" y="170" width="8" height="15" fill="{ACCENT}"/>'
+        f"</g>"
+    )
+    bx, by, bw, bh = 630, 86, 330, 66
+    body += (
+        f'<g class="rise" style="animation-delay:.5s">'
+        f'<rect class="pulse" x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="12" fill="none" stroke="{ACCENT}" stroke-width="2"/>'
+        f'<rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="12" fill="{ACCENT}"/>'
+        f'<text x="{bx + bw / 2:.0f}" y="{by + 41}" font-size="19" font-weight="700" fill="{BG}" '
+        f'text-anchor="middle">Voir mon portfolio  →</text>'
+        f'<text x="{bx + bw / 2:.0f}" y="{by + bh + 28}" font-size="12" fill="{FAINT}" '
+        f'text-anchor="middle">cliquez n’importe où sur la carte</text>'
+        f"</g>"
+    )
+    pulse_css = (
+        ".pulse { transform-box: fill-box; transform-origin: center;"
+        " animation: pulse 2.4s ease-out 1.2s infinite; opacity: 0; }"
+        " @keyframes pulse { 0% { opacity: .7; transform: scale(1); }"
+        " 100% { opacity: 0; transform: scale(1.12, 1.35); } }"
+        " @media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }"
+    )
+    return svg_doc(H, body, f"Voir mon portfolio : {host}", extra_css=pulse_css)
+
+
+def render_button(label: str, icon_name: str, icon_color: str) -> str:
+    """Petit bouton (icône + libellé), à placer dans un lien du README."""
+    h, icon = 44, 18
+    width = int(48 + len(label) * 8.4 + 20)
+    body = (
+        f'<svg x="16" y="{(h - icon) / 2:.0f}" width="{icon}" height="{icon}" viewBox="0 0 24 24">'
+        f'<path fill="{readable(icon_color)}" d="{load_icon(icon_name)}"/></svg>'
+        f'<text x="46" y="{h / 2 + 5:.0f}" font-size="14" fill="{TXT}">{escape(label)}</text>'
+    )
+    return svg_doc(h, body, label, width=width, radius=10)
+
+
 # --------------------------------------------------------------------------- #
 def main() -> int:
     parser = argparse.ArgumentParser()
@@ -699,7 +749,11 @@ def main() -> int:
         "stack.svg": render_stack(),
         "stats.svg": render_stats(stats),
         "streak.svg": render_streak(stats),
+        "contact.svg": render_contact(),
+        "btn-email.svg": render_button("Me contacter par email", "gmail", "#EA4335"),
     }
+    if SECONDARY_USERNAME:
+        files["btn-github.svg"] = render_button(f"GitHub @{SECONDARY_USERNAME}", "github", TXT)
     for name, content in files.items():
         (OUT_DIR / name).write_text(content, encoding="utf-8")
         print(f"✓ assets/{name} ({len(content) // 1024} Ko)")
