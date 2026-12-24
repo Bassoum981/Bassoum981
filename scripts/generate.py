@@ -6,12 +6,13 @@ Usage :
     GITHUB_TOKEN=xxx python scripts/generate.py            # données réelles
     python scripts/generate.py --mock                       # aperçu hors ligne
 
-Sorties : assets/header.svg, about.svg, stack.svg, stats.svg, streak.svg
+Sorties : les cartes SVG de assets/ (liste dans main()).
 Dépendances : Python 3.10+, Pillow.
 """
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import io
 import json
@@ -19,13 +20,15 @@ import os
 import random
 import re
 import sys
+import textwrap
 import urllib.request
 from dataclasses import dataclass, field
 from datetime import date, timedelta
+from html import unescape
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-from PIL import Image, ImageEnhance, ImageOps
+from PIL import Image, ImageDraw, ImageEnhance, ImageOps
 
 # --------------------------------------------------------------------------- #
 # Configuration
@@ -297,6 +300,58 @@ def fetch_stats(primary_token: str, secondary_token: str | None) -> Stats:
         accounts.append(fetch_account(SECONDARY_USERNAME, secondary_token or primary_token))
     avatar = local_avatar() or Image.open(io.BytesIO(_http(accounts[0].avatar_url)))
     return merge_accounts(accounts, avatar)
+
+
+@dataclass
+class Achievement:
+    """Badge GitHub (Pull Shark, YOLO…) et son illustration officielle."""
+    slug: str
+    name: str
+    tier: int  # 1 = palier de base, 2+ = affiché « x2 », « x3 »…
+    image: Image.Image
+
+
+def parse_achievements(page: str) -> list[tuple[str, str, int, str]]:
+    """Extrait (slug, nom, palier, URL de l'image) de la page ?tab=achievements."""
+    found = []
+    for block in page.split('data-achievement-slug="')[1:]:
+        slug = block.split('"', 1)[0]
+        img = re.search(
+            r'<img src="(https://github\.githubassets\.com/assets/[^"]+\.png)"[^>]*alt="Achievement: ([^"]+)"', block)
+        if not img:
+            raise ValueError(f"badge illisible : {slug}")
+        tier = re.search(r'achievement-tier-label[^>]*>\s*x(\d+)', block)
+        found.append((slug, unescape(img.group(2)), int(tier.group(1)) if tier else 1, img.group(1)))
+    return found
+
+
+def fetch_achievements(logins: list[str]) -> list[Achievement]:
+    """Badges fusionnés des comptes, lus sur leur page publique (absents de QUERY).
+    Un badge présent sur plusieurs comptes n'est gardé qu'à son meilleur palier."""
+    best: dict[str, tuple[str, str, int, str]] = {}
+    for login in logins:
+        page = _http(f"https://github.com/{login}?tab=achievements",
+                     headers={"User-Agent": "profile-readme"}).decode("utf-8")
+        for item in parse_achievements(page):
+            if item[0] not in best or item[2] > best[item[0]][2]:
+                best[item[0]] = item
+    if not best:
+        raise ValueError("aucun badge trouvé (page GitHub modifiée ?)")
+    return [
+        Achievement(slug, name, tier, Image.open(io.BytesIO(_http(url, headers={"User-Agent": "profile-readme"}))))
+        for slug, name, tier, url in best.values()
+    ]
+
+
+def mock_achievements() -> list[Achievement]:
+    """Badges factices (disques unis) pour l'aperçu hors ligne."""
+    out = []
+    for name, tier, color in (("Pull Shark", 2, "#58a6ff"), ("YOLO", 1, "#f778ba"),
+                              ("Pair Extraordinaire", 1, "#d29922")):
+        img = Image.new("RGBA", (296, 296), (0, 0, 0, 0))
+        ImageDraw.Draw(img).ellipse((8, 8, 288, 288), fill=color)
+        out.append(Achievement(name.lower().replace(" ", "-"), name, tier, img))
+    return out
 
 
 def local_avatar() -> Image.Image | None:
@@ -603,6 +658,42 @@ def render_stats(stats: Stats) -> str:
     return svg_doc(H, body, title)
 
 
+def render_achievements(items: list[Achievement]) -> str:
+    """Badges GitHub, illustrations d'origine intégrées en base64 (un SVG affiché
+    via <img> ne peut pas charger d'image externe)."""
+    cols = min(3, len(items))
+    gap, tile_h, size = 20, 116, 88
+    tile_w = (W - 80 - (cols - 1) * gap) / cols
+    n_rows = (len(items) + cols - 1) // cols
+    H = 70 + n_rows * (tile_h + gap) + 20
+    body = section_label(40, 44, "achievements", f"ls ~/badges | wc -l   {len(items)}")
+    for i, item in enumerate(items):
+        row, col = divmod(i, cols)
+        x, y = 40 + col * (tile_w + gap), 70 + row * (tile_h + gap)
+        buf = io.BytesIO()
+        # 2x la taille affichée : net sur écran Retina
+        item.image.convert("RGBA").resize((size * 2, size * 2), Image.LANCZOS).save(buf, "PNG", optimize=True)
+        data = base64.b64encode(buf.getvalue()).decode("ascii")
+        lines = textwrap.wrap(item.name, 17)
+        tx = x + 14 + size + 18
+        ty = y + tile_h / 2 + 5 - (len(lines) - 1) * 10 - (11 if item.tier > 1 else 0)
+        label = "".join(
+            f'<text x="{tx:.0f}" y="{ty + k * 20:.0f}" font-size="15" font-weight="700" fill="{TXT}">{escape(line)}</text>'
+            for k, line in enumerate(lines)
+        )
+        if item.tier > 1:
+            label += f'<text x="{tx:.0f}" y="{ty + len(lines) * 20 + 2:.0f}" font-size="13" fill="{ACCENT}">x{item.tier}</text>'
+        body += (
+            f'<g class="rise" style="animation-delay:{0.2 + i * 0.12:.2f}s">'
+            f'<rect x="{x:.0f}" y="{y}" width="{tile_w:.0f}" height="{tile_h}" rx="10" fill="{TXT}" '
+            f'fill-opacity=".03" stroke="{BORDER}"/>'
+            f'<image x="{x + 14:.0f}" y="{y + (tile_h - size) / 2:.0f}" width="{size}" height="{size}" '
+            f'href="data:image/png;base64,{data}"/>{label}</g>'
+        )
+    names = ", ".join(a.name + (f" x{a.tier}" if a.tier > 1 else "") for a in items)
+    return svg_doc(H, body, f"Badges GitHub : {names}")
+
+
 def fmt(n: int) -> str:
     return f"{n:,}".replace(",", " ")
 
@@ -754,6 +845,13 @@ def main() -> int:
     }
     if SECONDARY_USERNAME:
         files["btn-github.svg"] = render_button(f"GitHub @{SECONDARY_USERNAME}", "github", TXT)
+    # Source fragile (HTML public) : en cas d'échec, la carte existante est conservée.
+    try:
+        achievements = mock_achievements() if args.mock else fetch_achievements(
+            [login for login in (USERNAME, SECONDARY_USERNAME) if login])
+        files["achievements.svg"] = render_achievements(achievements)
+    except (OSError, ValueError) as exc:
+        print(f"⚠ achievements.svg conservé tel quel : {exc}", file=sys.stderr)
     for name, content in files.items():
         (OUT_DIR / name).write_text(content, encoding="utf-8")
         print(f"✓ assets/{name} ({len(content) // 1024} Ko)")

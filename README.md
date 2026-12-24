@@ -10,6 +10,8 @@
 
 <img src="assets/stats.svg" width="100%" alt="Statistiques GitHub et langages, mises à jour chaque jour" />
 
+<a href="https://github.com/Bassoum981?tab=achievements"><img src="assets/achievements.svg" width="100%" alt="Mes badges GitHub (achievements), mis à jour chaque jour" /></a>
+
 <img src="assets/streak.svg" width="100%" alt="Calendrier de contributions et séries, mis à jour chaque jour" />
 
 <a href="https://www.ibassoum.dev"><img src="assets/contact.svg" width="100%" alt="Voir mon portfolio : ibassoum.dev — projets, études de cas et CV" /></a>
